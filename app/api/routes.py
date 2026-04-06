@@ -11,6 +11,7 @@ from app.api.models import (
     GetRowsResponse,
     InsertRowResponse,
     StatusResponse,
+    UpdateSchemaRequest,
 )
 from app.services.row_service import (
     delete_row,
@@ -18,7 +19,7 @@ from app.services.row_service import (
     insert_row,
     update_row,
 )
-from app.services.table_service import create_table
+from app.services.table_service import create_table, update_schema
 
 router = APIRouter()
 
@@ -157,3 +158,32 @@ async def delete_table_row(
     db_queue = request.app.state.db_queue
     await delete_row(db_queue, table_id, row_id)
     return {"status": "deleted"}
+
+
+@router.patch(
+    "/tables/{table_id}/schema",
+    response_model=StatusResponse,
+)
+async def patch_table_schema(
+    request: Request,
+    table_id: int,
+    body: UpdateSchemaRequest,
+) -> dict[str, str]:
+    """Modify a table's schema by adding and/or removing columns.
+
+    Args:
+        request: The FastAPI request.
+        table_id: The table ID from the URL path.
+        body: The schema update request body.
+
+    Returns:
+        Status response.
+    """
+    db_queue = request.app.state.db_queue
+    await update_schema(
+        db_queue,
+        table_id,
+        [{"name": c.name, "type": c.type} for c in body.add_columns],
+        body.remove_columns,
+    )
+    return {"status": "updated"}
