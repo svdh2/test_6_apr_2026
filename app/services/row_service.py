@@ -18,9 +18,7 @@ from app.exceptions import InvalidArgumentsError
 BOOLEAN_COLUMNS_TYPE = "boolean"
 
 
-def _validate_table_exists(
-    conn: sqlite3.Connection, table_id: int
-) -> dict:
+def _validate_table_exists(conn: sqlite3.Connection, table_id: int) -> dict:
     """Validate that a table exists and return its metadata.
 
     Args:
@@ -39,9 +37,7 @@ def _validate_table_exists(
     return table
 
 
-def _get_column_map(
-    conn: sqlite3.Connection, table_id: int
-) -> dict[str, dict]:
+def _get_column_map(conn: sqlite3.Connection, table_id: int) -> dict[str, dict]:
     """Get a mapping of column names to their metadata.
 
     Args:
@@ -91,9 +87,7 @@ def _validate_value_type(col_name: str, col_type: str, value: Any) -> Any:
         raise InvalidArgumentsError(f"Unknown column type '{col_type}'")
 
 
-def _format_row(
-    row: dict[str, Any], column_map: dict[str, dict]
-) -> dict[str, Any]:
+def _format_row(row: dict[str, Any], column_map: dict[str, dict]) -> dict[str, Any]:
     """Format a row for API response: strip col_ prefix, convert booleans.
 
     Args:

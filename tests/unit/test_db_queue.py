@@ -36,7 +36,9 @@ async def test_execute_multiple_operations_serialized(conn):
         results = []
 
         async def insert_value(v):
-            await q.execute(lambda c, v=v: c.execute("INSERT INTO test_order VALUES (?)", (v,)))
+            await q.execute(
+                lambda c, v=v: c.execute("INSERT INTO test_order VALUES (?)", (v,))
+            )
             results.append(v)
 
         # Launch multiple concurrent operations
@@ -85,6 +87,7 @@ async def test_execute_with_additional_args(conn):
     q = DatabaseQueue(conn)
     await q.start()
     try:
+
         def my_fn(c, a, b):
             return a + b
 

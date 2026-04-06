@@ -4,7 +4,6 @@ import pytest
 
 from app.db.data_tables import TYPE_MAP, create_data_table
 from app.db.metadata import (
-    initialize_metadata,
     insert_column,
     insert_table,
     link_column_to_table,
@@ -36,10 +35,12 @@ def setup_table(db_connection, db_queue):
 
 async def test_insert_row_with_valid_data(db_queue, setup_table):
     """Test inserting a row with valid data."""
-    table_id = setup_table([
-        {"name": "name", "type": "string"},
-        {"name": "age", "type": "number"},
-    ])
+    table_id = setup_table(
+        [
+            {"name": "name", "type": "string"},
+            {"name": "age", "type": "number"},
+        ]
+    )
     row_id = await insert_row(db_queue, table_id, {"name": "Alice", "age": 30})
     assert isinstance(row_id, int)
     assert row_id > 0
@@ -61,10 +62,12 @@ async def test_insert_row_wrong_type(db_queue, setup_table):
 
 async def test_get_rows_returns_correct_data(db_queue, setup_table):
     """Test that get_rows returns correctly formatted data."""
-    table_id = setup_table([
-        {"name": "name", "type": "string"},
-        {"name": "age", "type": "number"},
-    ])
+    table_id = setup_table(
+        [
+            {"name": "name", "type": "string"},
+            {"name": "age", "type": "number"},
+        ]
+    )
     await insert_row(db_queue, table_id, {"name": "Alice", "age": 30})
     rows = await get_rows(db_queue, table_id, {}, 0, 100)
     assert len(rows) == 1

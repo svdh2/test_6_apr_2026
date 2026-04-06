@@ -98,24 +98,18 @@ class TestPostTables:
 
     def test_create_table_empty_columns(self, client):
         """Test creating a table with empty columns list succeeds."""
-        resp = client.post(
-            "/tables", json={"name": "empty", "columns": []}
-        )
+        resp = client.post("/tables", json={"name": "empty", "columns": []})
         # Empty columns is allowed (no validation says otherwise)
         assert resp.status_code == 201
 
     def test_create_table_column_limit(self, client):
         """Test that 500 columns works but 501 fails."""
         cols_500 = [{"name": f"c{i}", "type": "string"} for i in range(500)]
-        resp = client.post(
-            "/tables", json={"name": "limit_ok", "columns": cols_500}
-        )
+        resp = client.post("/tables", json={"name": "limit_ok", "columns": cols_500})
         assert resp.status_code == 201
 
         cols_501 = [{"name": f"c{i}", "type": "string"} for i in range(501)]
-        resp = client.post(
-            "/tables", json={"name": "limit_fail", "columns": cols_501}
-        )
+        resp = client.post("/tables", json={"name": "limit_fail", "columns": cols_501})
         assert resp.status_code == 400
         assert "500" in resp.json()["detail"]
 
@@ -238,9 +232,7 @@ class TestPostRows:
                 {"name": "name", "type": "string"},
                 {"name": "age", "type": "number"},
             ]
-        resp = client.post(
-            "/tables", json={"name": "test", "columns": columns}
-        )
+        resp = client.post("/tables", json={"name": "test", "columns": columns})
         return resp.json()["table_id"]
 
     def test_insert_row_success(self, client):
@@ -255,18 +247,14 @@ class TestPostRows:
     def test_insert_row_invalid_column(self, client):
         """Test inserting with non-existent column returns 400."""
         table_id = self._create_table(client)
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"nonexistent": "value"}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"nonexistent": "value"})
         assert resp.status_code == 400
         assert "does not exist" in resp.json()["detail"]
 
     def test_insert_row_wrong_string_type(self, client):
         """Test wrong type for string column returns 400."""
         table_id = self._create_table(client)
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"name": 123, "age": 30}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"name": 123, "age": 30})
         assert resp.status_code == 400
         assert "Invalid type" in resp.json()["detail"]
 
@@ -285,9 +273,7 @@ class TestPostRows:
             client,
             columns=[{"name": "active", "type": "boolean"}],
         )
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"active": "yes"}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"active": "yes"})
         assert resp.status_code == 400
         assert "Invalid type" in resp.json()["detail"]
 
@@ -303,9 +289,7 @@ class TestPostRows:
             client, columns=[{"name": "age", "type": "number"}]
         )
         # Python bool is a subclass of int, so we must reject it for number columns
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"age": True}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"age": True})
         assert resp.status_code == 400
 
 
@@ -489,9 +473,7 @@ class TestDeleteRows:
             },
         )
         table_id = resp.json()["table_id"]
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"name": "Alice"}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"name": "Alice"})
         row_id = resp.json()["row_id"]
         return table_id, row_id
 
@@ -540,9 +522,7 @@ class TestMultiStepWorkflows:
         table_id = resp.json()["table_id"]
 
         # Insert row before schema change
-        resp = client.post(
-            f"/tables/{table_id}/rows", json={"name": "Alice"}
-        )
+        resp = client.post(f"/tables/{table_id}/rows", json={"name": "Alice"})
         assert resp.status_code == 201
 
         # Add column

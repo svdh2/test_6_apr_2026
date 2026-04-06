@@ -13,6 +13,7 @@ from app.db.metadata import initialize_metadata
 from app.db.queue import DatabaseQueue
 from app.exceptions import InvalidArgumentsError
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application lifecycle: init DB and start queue on startup, stop on shutdown."""

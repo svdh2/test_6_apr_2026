@@ -55,9 +55,7 @@ def insert_table(conn: sqlite3.Connection, name: str) -> int:
     Raises:
         sqlite3.IntegrityError: If a table with the same name already exists.
     """
-    cursor = conn.execute(
-        "INSERT INTO user_tables (name) VALUES (?)", (name,)
-    )
+    cursor = conn.execute("INSERT INTO user_tables (name) VALUES (?)", (name,))
     return cursor.lastrowid  # type: ignore[return-value]
 
 
@@ -146,9 +144,7 @@ def unlink_column_from_table(
     )
 
 
-def get_columns_for_table(
-    conn: sqlite3.Connection, table_id: int
-) -> list[dict]:
+def get_columns_for_table(conn: sqlite3.Connection, table_id: int) -> list[dict]:
     """Get all column definitions for a table.
 
     Args:

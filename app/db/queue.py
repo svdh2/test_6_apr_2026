@@ -20,9 +20,9 @@ class DatabaseQueue:
             conn: The SQLite connection to use for all operations.
         """
         self._conn = conn
-        self._queue: asyncio.Queue[
-            tuple[Callable[..., Any], asyncio.Future[Any]]
-        ] = asyncio.Queue()
+        self._queue: asyncio.Queue[tuple[Callable[..., Any], asyncio.Future[Any]]] = (
+            asyncio.Queue()
+        )
         self._worker_task: asyncio.Task[None] | None = None
 
     async def start(self) -> None:

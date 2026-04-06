@@ -44,16 +44,12 @@ async def create_table(
     def _create(conn: sqlite3.Connection) -> int:
         # Validate: no duplicate table name
         if get_table_by_name(conn, name) is not None:
-            raise InvalidArgumentsError(
-                f"Table '{name}' already exists"
-            )
+            raise InvalidArgumentsError(f"Table '{name}' already exists")
 
         # Validate: no duplicate column names
         col_names = [c["name"] for c in columns]
         if len(col_names) != len(set(col_names)):
-            raise InvalidArgumentsError(
-                "Duplicate column names in request"
-            )
+            raise InvalidArgumentsError("Duplicate column names in request")
 
         # Validate: all column types are valid
         for col in columns:
@@ -80,9 +76,7 @@ async def create_table(
                 link_column_to_table(conn, table_id, col_id)
 
             # Create the actual data table
-            sql_columns = [
-                (col["name"], TYPE_MAP[col["type"]]) for col in columns
-            ]
+            sql_columns = [(col["name"], TYPE_MAP[col["type"]]) for col in columns]
             create_data_table(conn, table_id, sql_columns)
 
             conn.execute("COMMIT")
@@ -119,9 +113,7 @@ async def update_schema(
         # Validate table exists
         table = get_table_by_id(conn, table_id)
         if table is None:
-            raise InvalidArgumentsError(
-                f"Table with id {table_id} does not exist"
-            )
+            raise InvalidArgumentsError(f"Table with id {table_id} does not exist")
 
         existing_columns = get_columns_for_table(conn, table_id)
         existing_names = {c["name"] for c in existing_columns}
@@ -130,9 +122,7 @@ async def update_schema(
         # Validate: no duplicate names in add_columns
         add_names = [c["name"] for c in add_columns]
         if len(add_names) != len(set(add_names)):
-            raise InvalidArgumentsError(
-                "Duplicate column names in add_columns"
-            )
+            raise InvalidArgumentsError("Duplicate column names in add_columns")
 
         # Validate: add_columns names don't already exist
         for col in add_columns:
@@ -157,9 +147,7 @@ async def update_schema(
                 )
 
         # Validate: resulting column count
-        resulting_count = (
-            len(existing_columns) + len(add_columns) - len(remove_columns)
-        )
+        resulting_count = len(existing_columns) + len(add_columns) - len(remove_columns)
         if resulting_count > MAX_COLUMNS:
             raise InvalidArgumentsError(
                 f"Column count would exceed maximum of {MAX_COLUMNS}"
