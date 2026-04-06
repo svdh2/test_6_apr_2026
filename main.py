@@ -13,13 +13,11 @@ from app.db.metadata import initialize_metadata
 from app.db.queue import DatabaseQueue
 from app.exceptions import InvalidArgumentsError
 
-DB_PATH = os.environ.get("DB_PATH", "data.db")
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Manage application lifecycle: init DB and start queue on startup, stop on shutdown."""
-    conn = create_connection(DB_PATH)
+    db_path = os.environ.get("DB_PATH", "data.db")
+    conn = create_connection(db_path)
     initialize_metadata(conn)
     db_queue = DatabaseQueue(conn)
     await db_queue.start()
