@@ -1,0 +1,7 @@
+[project]
+name = "test-6-apr-2026"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
